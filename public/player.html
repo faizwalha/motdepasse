@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Mot de Passe Party - Joueur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg:#f5f7fb;
+    --ink:#1f2c3d;
+    --ink-soft:#68788f;
+    --card:#ffffff;
+    --line:#dbe3ef;
+    --primary:#2069d8;
+    --primary-soft:#4b89e8;
+    --good:#1e9b66;
+    --danger:#cf3f4e;
+    --shadow:0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", "Verdana", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #ffffff, var(--bg));
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+  }
+
+  .app {
+    width: min(500px, 96vw);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    box-shadow: var(--shadow);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  h1, h2 {
+    margin: 0.2rem 0 0.6rem;
+  }
+
+  .hint {
+    color: var(--ink-soft);
+    margin: 0.2rem 0 0.8rem;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid #cddcf0;
+    border-radius: 0.72rem;
+    font-size: 1.1rem;
+    padding: 0.78rem;
+    text-align: center;
+    margin: 0.35rem 0;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 0.78rem;
+    padding: 0.82rem 0.95rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 0.48rem;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, var(--primary-soft), var(--primary));
+    color: #fff;
+  }
+
+  .btn-correct {
+    background: linear-gradient(180deg, #49be8b, var(--good));
+    color: #fff;
+  }
+
+  .btn-pass {
+    background: #eef3fb;
+    color: #365278;
+    border: 1px solid #c8d7ef;
+  }
+
+  .role {
+    color: var(--primary);
+    font-size: 1.06rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
+  .word {
+    font-size: clamp(2rem, 10vw, 3rem);
+    font-weight: 800;
+    background: #f8fbff;
+    border: 1px solid #dbeafe;
+    border-radius: 1rem;
+    padding: 1.1rem;
+    margin: 0.75rem 0 0.7rem;
+    min-height: 112px;
+    display: grid;
+    align-items: center;
+    direction: rtl;
+  }
+
+  .word.hidden {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #475569;
+    direction: ltr;
+    font-size: 1.25rem;
+  }
+
+  .badge {
+    display: inline-block;
+    margin: 0.2rem 0 0.6rem;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #21579f;
+    border-radius: 999px;
+    padding: 0.25rem 0.58rem;
+    font-size: 0.82rem;
+  }
+
+  .remaining {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .error {
+    color: var(--danger);
+    margin-top: 0.4rem;
+    min-height: 1.2rem;
+  }
+
+  .waiting {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <section id="screen-join">
+      <h1>Mot de Passe</h1>
+      <p class="hint">Entre le code et ton prenom pour rejoindre la partie.</p>
+      <input class="field" id="code" placeholder="Code de la salle (4 chiffres)" maxlength="4" inputmode="numeric" />
+      <input class="field" id="name" placeholder="Ton prenom" maxlength="20" />
+      <button class="btn btn-primary" id="btnJoin" type="button">Rejoindre</button>
+      <p class="error" id="joinError"></p>
+    </section>
+
+    <section id="screen-wait" style="display:none">
+      <h2>En attente...</h2>
+      <p class="waiting">L'hote prepare les equipes et choisit le mode.</p>
+    </section>
+
+    <section id="screen-clue" style="display:none">
+      <div class="role">Donneur d'indice</div>
+      <div class="badge" id="modeBadge">Mode: Classique</div>
+      <div class="word" id="theWord">...</div>
+      <button class="btn btn-correct" id="btnCorrect" type="button">Devine !</button>
+      <button class="btn btn-pass" id="btnPass" type="button">Passer</button>
+      <p class="remaining" id="remainingCount"></p>
+    </section>
+
+    <section id="screen-guess" style="display:none">
+      <div class="role">Devineur</div>
+      <p class="waiting">Ecoute les indices de ton coequipier et reponds a voix haute.</p>
+    </section>
+
+    <section id="screen-observe" style="display:none">
+      <h2 id="turnInfo"></h2>
+      <p class="waiting">Ce n'est pas ton tour. Regarde l'ecran principal.</p>
+    </section>
+  </main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  let roomCode = null;
+  let myId = null;
+  let hideWordTimeout = null;
+
+  const MODE_LABELS = {
+    classic: "Classique",
+    turbo: "Turbo",
+    memory: "Memoire",
+  };
+
+  socket.on("connect", () => { myId = socket.id; });
+
+  function show(id) {
+    ["screen-join", "screen-wait", "screen-clue", "screen-guess", "screen-observe"].forEach((s) => {
+      document.getElementById(s).style.display = (s === id) ? "block" : "none";
+    });
+  }
+
+  function clearWordTimeout() {
+    if (hideWordTimeout) {
+      clearTimeout(hideWordTimeout);
+      hideWordTimeout = null;
+    }
+  }
+
+  document.getElementById("btnJoin").onclick = () => {
+    const code = document.getElementById("code").value.trim();
+    const name = document.getElementById("name").value.trim();
+
+    if (!/^\d{4}$/.test(code)) {
+      document.getElementById("joinError").textContent = "Le code doit contenir 4 chiffres.";
+      return;
+    }
+    if (name.length < 2) {
+      document.getElementById("joinError").textContent = "Le prenom doit contenir au moins 2 caracteres.";
+      return;
+    }
+
+    socket.emit("player:join", { code, name }, (res) => {
+      if (!res || res.error) {
+        document.getElementById("joinError").textContent = (res && res.error) || "Impossible de rejoindre.";
+        return;
+      }
+      document.getElementById("joinError").textContent = "";
+      roomCode = code;
+      show("screen-wait");
+    });
+  };
+
+  socket.on("game:turnStart", (data) => {
+    clearWordTimeout();
+    if (myId === data.clueGiverId) {
+      show("screen-clue");
+      document.getElementById("modeBadge").textContent = `Mode: ${MODE_LABELS[data.settings.mode] || data.settings.mode}`;
+      document.getElementById("theWord").classList.remove("hidden");
+    } else if (myId === data.guesserId) {
+      show("screen-guess");
+    } else {
+      document.getElementById("turnInfo").textContent = `Tour de : ${data.teamName}`;
+      show("screen-observe");
+    }
+  });
+
+  socket.on("game:yourWord", ({ word, remaining, mode, memoryPreviewMs }) => {
+    clearWordTimeout();
+
+    const wordEl = document.getElementById("theWord");
+    wordEl.textContent = word;
+    wordEl.classList.remove("hidden");
+    document.getElementById("remainingCount").textContent = `${remaining} mot(s) restant(s)`;
+    document.getElementById("modeBadge").textContent = `Mode: ${MODE_LABELS[mode] || mode}`;
+    show("screen-clue");
+
+    if (mode === "memory" && Number(memoryPreviewMs) > 0) {
+      hideWordTimeout = setTimeout(() => {
+        wordEl.textContent = "Memoire active: garde le mot en tete";
+        wordEl.classList.add("hidden");
+      }, Number(memoryPreviewMs));
+    }
+  });
+
+  document.getElementById("btnCorrect").onclick = () => {
+    socket.emit("player:correct", { code: roomCode });
+  };
+
+  document.getElementById("btnPass").onclick = () => {
+    socket.emit("player:pass", { code: roomCode });
+  };
+
+  socket.on("game:allFound", () => {
+    clearWordTimeout();
+    const wordEl = document.getElementById("theWord");
+    wordEl.textContent = "Tous les mots trouves !";
+    wordEl.classList.remove("hidden");
+  });
+
+  socket.on("game:over", () => {
+    clearWordTimeout();
+    show("screen-observe");
+    document.getElementById("turnInfo").textContent = "Partie terminee - regarde l'ecran principal";
+  });
+
+  socket.on("game:backToLobby", () => {
+    clearWordTimeout();
+    if (roomCode) {
+      show("screen-wait");
+      return;
+    }
+    show("screen-join");
+  });
+
+  socket.on("lobby:kicked", ({ message }) => {
+    clearWordTimeout();
+    roomCode = null;
+    show("screen-join");
+    document.getElementById("joinError").textContent = message || "Tu as ete retire de la salle.";
+  });
+</script>
+</body>
+</html>

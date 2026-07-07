@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Mot de Passe Party - Hote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg:#f5f7fb;
+    --bg-soft:#ffffff;
+    --ink:#1f2937;
+    --ink-soft:#64748b;
+    --primary:#2563eb;
+    --primary-soft:#3b82f6;
+    --accent:#0f766e;
+    --card:#ffffff;
+    --line:#dbe3ef;
+    --good:#16a34a;
+    --danger:#dc2626;
+    --shadow:0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", "Verdana", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-soft), var(--bg));
+  }
+
+  .page {
+    width: min(1220px, 95vw);
+    margin: 0 auto;
+    padding: 1.1rem 0 2rem;
+  }
+
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.2rem;
+    padding: 1.1rem;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1.2fr auto;
+    gap: 0.9rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: 0.01rem;
+  }
+
+  .subtitle {
+    margin: 0.35rem 0 0;
+    color: var(--ink-soft);
+  }
+
+  .room-code {
+    text-align: center;
+    min-width: 220px;
+  }
+
+  .room-code p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .code {
+    margin-top: 0.3rem;
+    font-size: 2.7rem;
+    letter-spacing: 0.55rem;
+    font-weight: 800;
+    background: #fff;
+    border: 2px dashed #93c5fd;
+    border-radius: 0.9rem;
+    padding: 0.6rem 1.1rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 0.9rem;
+    box-shadow: var(--shadow);
+  }
+
+  .panel h3 {
+    margin: 0 0 0.65rem;
+    color: var(--primary);
+    font-size: 1.03rem;
+  }
+
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .mode-card {
+    border: 2px solid transparent;
+    background: #f8fbff;
+    border-radius: 0.8rem;
+    padding: 0.65rem;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .mode-card:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+  }
+
+  .mode-card.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(225, 84, 47, 0.16);
+  }
+
+  .mode-card b {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .mode-card small {
+    color: var(--ink-soft);
+  }
+
+  .mode-meta {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.7rem;
+  }
+
+  .lang-row {
+    display: flex;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .lang-btn {
+    border: 1px solid #bfdbfe;
+    background: #f8fbff;
+    color: #1e3a8a;
+    border-radius: 0.55rem;
+    padding: 0.48rem 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .players {
+    display: grid;
+    gap: 0.52rem;
+  }
+
+  .player-admin {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.45rem;
+    align-items: center;
+    background: #f8fbff;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    padding: 0.48rem 0.55rem;
+  }
+
+  .player-name {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-select {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid #dbcca9;
+    border-radius: 0.52rem;
+    padding: 0.42rem 0.46rem;
+    min-width: 118px;
+    font-size: 0.92rem;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 0.62rem;
+    background: linear-gradient(180deg, var(--primary-soft), var(--primary));
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.97rem;
+    padding: 0.66rem 0.92rem;
+    cursor: pointer;
+  }
+
+  .btn:hover { filter: brightness(1.02); }
+
+  .btn:disabled {
+    opacity: 0.46;
+    cursor: not-allowed;
+  }
+
+  .btn-danger {
+    background: linear-gradient(180deg, #ea6670, var(--danger));
+  }
+
+  .status {
+    min-height: 1.3rem;
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .status.error { color: var(--danger); }
+  .status.ok { color: var(--good); }
+
+  .teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .team-card {
+    background: #f8fbff;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    padding: 0.68rem;
+    min-height: 105px;
+  }
+
+  .team-card.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(225, 84, 47, 0.15);
+  }
+
+  .score {
+    margin-top: 0.35rem;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  #screen-game, #screen-over {
+    display: none;
+    width: min(1000px, 95vw);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .top-game {
+    margin-top: 0.7rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 0.9rem;
+    box-shadow: var(--shadow);
+  }
+
+  .turn-label {
+    color: var(--primary);
+    font-size: 1.45rem;
+    font-weight: 700;
+  }
+
+  .mode-badge {
+    display: inline-block;
+    margin-top: 0.35rem;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.85rem;
+    color: #1d4ed8;
+  }
+
+  .timer {
+    font-size: 3.8rem;
+    margin: 0.4rem 0 0.25rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .turn-progress {
+    display: flex;
+    justify-content: center;
+    gap: 0.48rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #d5c5a8;
+    background: #f8efe2;
+  }
+
+  .dot.guessed {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .flash-correct {
+    animation: pulse 420ms ease;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+
+  @media (max-width: 980px) {
+    .hero {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .modes {
+      grid-template-columns: 1fr;
+    }
+
+    .player-admin {
+      grid-template-columns: 1fr;
+      text-align: left;
+    }
+
+    .code {
+      letter-spacing: 0.36rem;
+      font-size: 2.25rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="page" id="screen-lobby">
+    <section class="hero">
+      <div>
+        <h1>Mot de Passe Party</h1>
+        <p class="subtitle">Controle de partie, modes de jeu et gestion des equipes.</p>
+      </div>
+      <div class="room-code">
+        <p>Code a partager</p>
+        <div class="code" id="roomCode">----</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h3>Mode de jeu</h3>
+        <div class="modes" id="modeCards"></div>
+        <div class="mode-meta" id="modeMeta"></div>
+        <h3>Langue des mots</h3>
+        <div class="lang-row" id="langSelector"></div>
+
+        <h3>Joueurs et equipes</h3>
+        <div class="players" id="playerAdmin"></div>
+        <div class="btn-row">
+          <button class="btn" id="btnApplyTeams" disabled>Appliquer les equipes</button>
+          <button class="btn" id="btnStart" disabled>Demarrer la partie</button>
+        </div>
+        <div class="status" id="lobbyStatus"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Tableau des equipes</h3>
+        <div class="teams" id="homeScoreboard"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="screen-game">
+    <section class="top-game">
+      <div class="turn-label" id="turnLabel"></div>
+      <div class="mode-badge" id="gameModeBadge"></div>
+      <div class="timer" id="timer">30</div>
+      <div class="turn-progress" id="turnProgress"></div>
+    </section>
+    <section class="panel" style="margin-top:0.8rem;">
+      <div class="teams" id="scoreboard"></div>
+    </section>
+  </div>
+
+  <div id="screen-over">
+    <section class="panel" style="margin-top:1rem; text-align:center;">
+      <h1>Resultats finaux</h1>
+      <div class="teams" id="finalScores"></div>
+      <div class="btn-row" style="justify-content:center; margin-top:0.9rem;">
+        <button class="btn" id="btnBackHome" type="button">Retour au lobby</button>
+      </div>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  let roomCode = null;
+  let latestPlayers = [];
+  let latestSettings = { mode: "classic", language: "ar", turnSeconds: 30, wordsPerTurn: 5, maxRounds: 3, memoryPreviewMs: 0 };
+  const teamDraft = {};
+
+  const MODE_LABELS = {
+    classic: "Classique",
+    turbo: "Turbo",
+    memory: "Memoire",
+  };
+
+  const MODE_DESCRIPTIONS = {
+    classic: "30s, 5 mots, 3 manches. Equilibre pour tous.",
+    turbo: "20s, 8 mots, 2 manches. Plus rapide et intense.",
+    memory: "25s, 5 mots, affichage du mot 3 secondes seulement.",
+  };
+
+  const LANGUAGE_LABELS = {
+    ar: "Arabe",
+    fr: "Francais",
+  };
+
+  socket.emit("host:create", {}, ({ code }) => {
+    roomCode = code;
+    document.getElementById("roomCode").textContent = code;
+    renderModeCards(latestSettings.mode);
+    renderModeMeta(latestSettings);
+    renderLanguageSelector(latestSettings.language);
+  });
+
+  socket.on("lobby:update", (state) => {
+    latestPlayers = state.players;
+    if (state.settings) {
+      latestSettings = state.settings;
+    }
+
+    if (state.teams.length > 0) {
+      const idToTeam = {};
+      state.teams.forEach((team, idx) => {
+        team.members.forEach((id) => { idToTeam[id] = String(idx + 1); });
+      });
+      state.players.forEach((p) => {
+        if (idToTeam[p.id]) teamDraft[p.id] = idToTeam[p.id];
+      });
+    }
+
+    renderModeCards(latestSettings.mode);
+    renderModeMeta(latestSettings);
+    renderLanguageSelector(latestSettings.language);
+    renderPlayerAdmin(state.players);
+    renderHomeBoard(state.teams);
+
+    const ready = state.teams.length > 0 && state.teams.every((t) => t.members.length === 2 && !t.members.includes(null));
+    document.getElementById("btnStart").disabled = !ready;
+    const canApply = state.players.length >= 2 && state.players.length % 2 === 0;
+    document.getElementById("btnApplyTeams").disabled = !canApply;
+
+    if (!canApply) {
+      setStatus("Nombre impair de joueurs: il faut un nombre pair.", true);
+    } else if (!ready) {
+      setStatus("Assigne chaque joueur a une equipe puis clique sur Appliquer.", false);
+    } else {
+      setStatus("Equipes valides. Tu peux demarrer la partie.", false, true);
+    }
+  });
+
+  document.getElementById("btnApplyTeams").onclick = () => {
+    const grouped = buildTeamPayload();
+    if (!grouped) return;
+    socket.emit("host:setTeams", { code: roomCode, teamIds: grouped }, (res) => {
+      if (!res || res.error) {
+        setStatus((res && res.error) || "Erreur pendant l'application des equipes.", true);
+      } else {
+        setStatus("Equipes appliquees avec succes.", false, true);
+      }
+    });
+  };
+
+  document.getElementById("btnStart").onclick = () => {
+    socket.emit("host:startGame", { code: roomCode });
+  };
+
+  document.getElementById("btnBackHome").onclick = () => {
+    socket.emit("host:backToLobby", { code: roomCode }, (res) => {
+      if (!res || res.error) {
+        setStatus((res && res.error) || "Impossible de revenir au lobby.", true);
+      } else {
+        setStatus("Retour au lobby effectue.", false, true);
+      }
+    });
+  };
+
+  socket.on("game:turnStart", (data) => {
+    document.getElementById("screen-lobby").style.display = "none";
+    document.getElementById("screen-over").style.display = "none";
+    document.getElementById("screen-game").style.display = "block";
+    document.getElementById("turnLabel").textContent = `Au tour de : ${data.teamName}`;
+    const modeText = MODE_LABELS[data.settings.mode] || data.settings.mode;
+    const languageText = LANGUAGE_LABELS[data.settings.language] || data.settings.language;
+    document.getElementById("gameModeBadge").textContent = `Mode: ${modeText} | Langue: ${languageText}`;
+    document.getElementById("timer").textContent = data.timeLeft;
+    renderTurnProgress(data.turnGuessed, data.turnTarget);
+    renderScoreboard(data.teams, data.teamName);
+    renderHomeBoard(data.teams);
+  });
+
+  socket.on("game:tick", ({ timeLeft }) => {
+    document.getElementById("timer").textContent = timeLeft;
+  });
+
+  socket.on("game:correct", ({ teams, turnGuessed, turnTarget }) => {
+    const board = document.getElementById("scoreboard");
+    board.classList.add("flash-correct");
+    setTimeout(() => board.classList.remove("flash-correct"), 420);
+
+    renderTurnProgress(turnGuessed, turnTarget);
+    const activeLabel = document.getElementById("turnLabel").textContent.replace("Au tour de : ", "");
+    renderScoreboard(teams, activeLabel);
+    renderHomeBoard(teams);
+  });
+
+  socket.on("game:over", ({ teams }) => {
+    document.getElementById("screen-game").style.display = "none";
+    document.getElementById("screen-over").style.display = "block";
+    const sorted = [...teams].sort((a, b) => b.score - a.score);
+    document.getElementById("finalScores").innerHTML = sorted.map((t, i) =>
+      `<div class="team-card ${i === 0 ? "active" : ""}"><b>${i === 0 ? "Leader - " : ""}${t.name}</b><br>${t.memberNames.join(" & ")}<div class="score">${t.score}</div></div>`).join("");
+  });
+
+  socket.on("game:backToLobby", () => {
+    document.getElementById("screen-game").style.display = "none";
+    document.getElementById("screen-over").style.display = "none";
+    document.getElementById("screen-lobby").style.display = "block";
+  });
+
+  function renderModeCards(activeMode) {
+    const modeCards = [
+      { key: "classic", title: "Classique" },
+      { key: "turbo", title: "Turbo" },
+      { key: "memory", title: "Memoire" },
+    ];
+
+    document.getElementById("modeCards").innerHTML = modeCards.map((m) =>
+      `<button class="mode-card ${activeMode === m.key ? "active" : ""}" data-mode="${m.key}" type="button">
+         <b>${m.title}</b>
+         <small>${MODE_DESCRIPTIONS[m.key]}</small>
+       </button>`
+    ).join("");
+
+    document.querySelectorAll("[data-mode]").forEach((node) => {
+      node.onclick = (e) => {
+        const mode = e.currentTarget.dataset.mode;
+        socket.emit("host:setMode", { code: roomCode, mode }, (res) => {
+          if (!res || res.error) {
+            setStatus((res && res.error) || "Impossible de changer le mode.", true);
+            return;
+          }
+          setStatus(`Mode ${MODE_LABELS[mode]} active.`, false, true);
+        });
+      };
+    });
+  }
+
+  function renderModeMeta(settings) {
+    const modeText = MODE_LABELS[settings.mode] || settings.mode;
+    const languageText = LANGUAGE_LABELS[settings.language] || settings.language;
+    const memoryHint = settings.mode === "memory" ? " | Mot visible 3 secondes" : "";
+    document.getElementById("modeMeta").textContent = `${modeText} (${languageText}): ${settings.turnSeconds}s, ${settings.wordsPerTurn} mots/tour, ${settings.maxRounds} manches${memoryHint}`;
+  }
+
+  function renderLanguageSelector(activeLanguage) {
+    const languages = ["ar", "fr"];
+    document.getElementById("langSelector").innerHTML = languages.map((lang) =>
+      `<button class="lang-btn ${activeLanguage === lang ? "active" : ""}" type="button" data-language="${lang}">${LANGUAGE_LABELS[lang]}</button>`
+    ).join("");
+
+    document.querySelectorAll("[data-language]").forEach((node) => {
+      node.onclick = (e) => {
+        const language = e.currentTarget.dataset.language;
+        socket.emit("host:setLanguage", { code: roomCode, language }, (res) => {
+          if (!res || res.error) {
+            setStatus((res && res.error) || "Impossible de changer la langue.", true);
+            return;
+          }
+          setStatus(`Langue ${LANGUAGE_LABELS[language]} active.`, false, true);
+        });
+      };
+    });
+  }
+
+  function renderScoreboard(teams, activeTeamName) {
+    document.getElementById("scoreboard").innerHTML = teams.map((t) =>
+      `<div class="team-card ${t.name === activeTeamName ? "active" : ""}">
+        <b>${t.name}</b><br>${t.memberNames.join(" & ")}
+        <div class="score">${t.score}</div>
+      </div>`).join("");
+  }
+
+  function renderTurnProgress(guessed, target) {
+    const total = Number(target) || 5;
+    const done = Math.max(0, Math.min(Number(guessed) || 0, total));
+    document.getElementById("turnProgress").innerHTML = Array.from({ length: total }, (_, i) =>
+      `<div class="dot ${i < done ? "guessed" : ""}"></div>`).join("");
+  }
+
+  function renderHomeBoard(teams) {
+    const list = teams || [];
+    document.getElementById("homeScoreboard").innerHTML = list.length
+      ? list.map((t) => `<div class="team-card"><b>${t.name}</b><br>${t.memberNames.join(" & ")}<div class="score">${t.score}</div></div>`).join("")
+      : "<p class='status'>Aucune equipe definie.</p>";
+  }
+
+  function renderPlayerAdmin(players) {
+    const maxTeam = Math.max(1, Math.floor(players.length / 2));
+    document.getElementById("playerAdmin").innerHTML = players.map((p) => {
+      const selected = teamDraft[p.id] || "";
+      const playerOptions = ["<option value=''>Aucune</option>"]
+        .concat(Array.from({ length: maxTeam }, (_, i) => {
+          const val = String(i + 1);
+          const sel = selected === val ? " selected" : "";
+          return `<option value='${val}'${sel}>Equipe ${val}</option>`;
+        }))
+        .join("");
+
+      return `<div class="player-admin">
+        <span class="player-name">${p.name}</span>
+        <select data-player-id="${p.id}" class="team-select">${playerOptions}</select>
+        <button class="btn btn-danger" data-kick-id="${p.id}" type="button">Supprimer</button>
+      </div>`;
+    }).join("");
+
+    document.querySelectorAll(".team-select").forEach((select) => {
+      select.onchange = (e) => {
+        teamDraft[e.target.dataset.playerId] = e.target.value;
+      };
+    });
+
+    document.querySelectorAll("[data-kick-id]").forEach((btn) => {
+      btn.onclick = (e) => {
+        const playerId = e.currentTarget.dataset.kickId;
+        socket.emit("host:kickPlayer", { code: roomCode, playerId }, (res) => {
+          if (!res || res.error) {
+            setStatus((res && res.error) || "Erreur pendant la suppression.", true);
+          } else {
+            setStatus("Joueur supprime.", false, true);
+          }
+        });
+      };
+    });
+  }
+
+  function buildTeamPayload() {
+    const grouped = {};
+
+    for (const p of latestPlayers) {
+      const teamNum = teamDraft[p.id];
+      if (!teamNum) {
+        setStatus("Assigne tous les joueurs a une equipe.", true);
+        return null;
+      }
+      if (!grouped[teamNum]) grouped[teamNum] = [];
+      grouped[teamNum].push(p.id);
+    }
+
+    const teamEntries = Object.entries(grouped)
+      .sort((a, b) => Number(a[0]) - Number(b[0]))
+      .map(([, ids]) => ids);
+
+    if (teamEntries.some((ids) => ids.length !== 2)) {
+      setStatus("Chaque equipe doit contenir exactement 2 joueurs.", true);
+      return null;
+    }
+
+    return teamEntries;
+  }
+
+  function setStatus(message, isError, isOk = false) {
+    const el = document.getElementById("lobbyStatus");
+    el.textContent = message;
+    el.className = `status${isError ? " error" : ""}${isOk ? " ok" : ""}`;
+  }
+</script>
+</body>
+</html>
