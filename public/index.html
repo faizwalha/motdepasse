@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mot de Passe Party</title>
+<style>
+  :root {
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --ink:#1f2c3d;
+    --muted:#66778d;
+    --primary:#2069d8;
+    --primary-2:#4b89e8;
+    --line:#dbe3ef;
+    --shadow:0 16px 40px rgba(15, 23, 42, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", "Verdana", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(75, 137, 232, 0.18), transparent 35%),
+      radial-gradient(circle at bottom right, rgba(32, 105, 216, 0.14), transparent 30%),
+      linear-gradient(180deg, #ffffff, var(--bg));
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+  }
+
+  .card {
+    width: min(720px, 100%);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.4rem;
+    box-shadow: var(--shadow);
+    padding: clamp(1.2rem, 3vw, 2rem);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #21579f;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 0.9rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin: 1.4rem 0;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .link-card {
+    display: block;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #f8fbff;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .link-card:hover {
+    transform: translateY(-2px);
+    border-color: #bcd3f7;
+    box-shadow: 0 10px 24px rgba(32, 105, 216, 0.10);
+  }
+
+  .link-card strong {
+    display: block;
+    color: var(--primary);
+    font-size: 1.08rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .link-card span {
+    color: var(--muted);
+  }
+
+  .footer {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">Mot de Passe Party</div>
+    <h1>La salle de jeu en ligne</h1>
+    <p>
+      Ouvre l'écran hôte pour créer une partie, puis donne le code aux joueurs pour qu'ils rejoignent depuis leur téléphone.
+    </p>
+
+    <div class="grid">
+      <a class="link-card" href="/host.html">
+        <strong>Ouvrir l'écran hôte</strong>
+        <span>Créer la salle, former les équipes et lancer la partie.</span>
+      </a>
+      <a class="link-card" href="/player.html">
+        <strong>Ouvrir l'écran joueur</strong>
+        <span>Entrer le code de salle et rejoindre la partie.</span>
+      </a>
+    </div>
+
+    <p class="footer">
+      Si tu arrives ici depuis le lien Render, c'est normal : cette page sert de point d'entrée au site.
+    </p>
+  </main>
+</body>
+</html>
