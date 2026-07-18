@@ -144,6 +144,10 @@
     font-size: 1.05rem;
     color: var(--ink-soft);
   }
+
+  .hidden-actions {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -166,8 +170,10 @@
       <div class="role">Donneur d'indice</div>
       <div class="badge" id="modeBadge">Mode: Classique</div>
       <div class="word" id="theWord">...</div>
-      <button class="btn btn-correct" id="btnCorrect" type="button">Devine !</button>
-      <button class="btn btn-pass" id="btnPass" type="button">Passer</button>
+      <div id="actionButtons">
+        <button class="btn btn-correct" id="btnCorrect" type="button">Devine !</button>
+        <button class="btn btn-pass" id="btnPass" type="button">Passer</button>
+      </div>
       <p class="remaining" id="remainingCount"></p>
     </section>
 
@@ -252,9 +258,17 @@
     clearWordTimeout();
 
     const wordEl = document.getElementById("theWord");
+    const actionButtons = document.getElementById("actionButtons");
+    const remainingCountEl = document.getElementById("remainingCount");
+
     wordEl.textContent = word;
     wordEl.classList.remove("hidden");
-    document.getElementById("remainingCount").textContent = `${remaining} mot(s) restant(s)`;
+    actionButtons.classList.remove("hidden-actions");
+    
+    if (remaining >= 0) {
+      remainingCountEl.textContent = `${remaining} mot(s) restant(s)`;
+    }
+    
     document.getElementById("modeBadge").textContent = `Mode: ${MODE_LABELS[mode] || mode}`;
     show("screen-clue");
 
@@ -277,8 +291,13 @@
   socket.on("game:allFound", () => {
     clearWordTimeout();
     const wordEl = document.getElementById("theWord");
-    wordEl.textContent = "Tous les mots trouves !";
+    const actionButtons = document.getElementById("actionButtons");
+    const remainingCountEl = document.getElementById("remainingCount");
+
+    wordEl.textContent = "Tous les mots de la partie sont déjà devinés.";
     wordEl.classList.remove("hidden");
+    actionButtons.classList.add("hidden-actions");
+    remainingCountEl.textContent = "Plus de mots à deviner pour cette partie.";
   });
 
   socket.on("game:over", () => {

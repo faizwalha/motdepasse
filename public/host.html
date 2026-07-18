@@ -443,7 +443,8 @@
 
   const LANGUAGE_LABELS = {
     ar: "Arabe",
-    fr: "Francais",
+    fr: "Français",
+    en: "English",
   };
 
   socket.emit("host:create", {}, ({ code }) => {
@@ -595,7 +596,7 @@
   }
 
   function renderLanguageSelector(activeLanguage) {
-    const languages = ["ar", "fr"];
+    const languages = ["ar", "fr", "en"];
     document.getElementById("langSelector").innerHTML = languages.map((lang) =>
       `<button class="lang-btn ${activeLanguage === lang ? "active" : ""}" type="button" data-language="${lang}">${LANGUAGE_LABELS[lang]}</button>`
     ).join("");

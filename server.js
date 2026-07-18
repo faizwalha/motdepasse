@@ -2,7 +2,14 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
-const WORD_BANKS = require("./words");
+const {
+  shuffle,
+  getWordBank,
+  resetRoomWordState,
+  drawWord,
+  buildWordQueue,
+  getNextWord,
+} = require("./wordManager");
 
 const app = express();
 const server = http.createServer(app);
@@ -55,47 +62,19 @@ function genCode() {
   return code;
 }
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function getWordBank(language) {
-  const bank = WORD_BANKS[language];
-  if (Array.isArray(bank) && bank.length > 0) return bank;
-  return WORD_BANKS.ar;
-}
-
-function drawWord(room) {
-  if (room.wordsLeft.length === 0) room.wordsLeft = shuffle(getWordBank(room.settings.language));
-  return room.wordsLeft.pop();
-}
-
 function drawTurnQueue(room) {
-  const queue = [];
-  for (let i = 0; i < room.settings.wordsPerTurn; i++) queue.push(drawWord(room));
-  return queue;
+  return buildWordQueue(room, room.settings.wordsPerTurn);
 }
 
 // Renvoie le mot suivant à faire deviner, ou null si le tour est terminé
 // (tous les mots ont été trouvés, y compris ceux passés puis retentés).
 function nextWord(room) {
-  if (room.turnQueue.length === 0) {
-    if (room.passQueue.length === 0) return null;
-    room.turnQueue = room.passQueue;
-    room.passQueue = [];
-  }
-  return room.turnQueue.shift();
+  return getNextWord(room);
 }
 
 function remainingCount(room) {
-  return room.turnQueue.length + room.passQueue.length + (room.currentWord ? 1 : 0);
+  return room.turnQueue.length + (room.passQueue ? room.passQueue.length : 0) + (room.currentWord ? 1 : 0);
 }
-
 function lobbyState(room) {
   return {
     code: room.code,
@@ -119,6 +98,19 @@ function sendWordToClueGiver(room) {
     clueSocket.emit("game:yourWord", {
       word: room.currentWord,
       remaining: remainingCount(room),
+      mode: room.settings.mode,
+      language: room.settings.language,
+      memoryPreviewMs: room.settings.memoryPreviewMs || 0,
+    });
+  }
+}
+
+function sendWordToClueGiverPass(room) {
+  const clueSocket = io.sockets.sockets.get(room.clueGiverId);
+  if (clueSocket) {
+    clueSocket.emit("game:yourWord", {
+      word: room.currentWord,
+      remaining: -1,
       mode: room.settings.mode,
       language: room.settings.language,
       memoryPreviewMs: room.settings.memoryPreviewMs || 0,
@@ -192,7 +184,12 @@ function resetRoomToLobby(room) {
   room.state = "lobby";
   room.teamIndex = 0;
   room.round = 1;
-  room.wordsLeft = shuffle(getWordBank(room.settings.language));
+
+  if (!room.wordPoolInitialized) {
+    resetRoomWordState(room);
+    room.wordPoolInitialized = true;
+  }
+
   room.turnQueue = [];
   room.passQueue = [];
   room.currentWord = null;
@@ -222,7 +219,10 @@ io.on("connection", (socket) => {
       teamIndex: 0,
       round: 1,
       settings: { ...DEFAULT_SETTINGS },
-      wordsLeft: shuffle(getWordBank(DEFAULT_SETTINGS.language)),
+      wordsLeft: [],
+      usedWords: [],
+      usedWordsSet: new Set(),
+      wordPoolInitialized: false,
       turnQueue: [],
       passQueue: [],
       currentWord: null,
@@ -312,10 +312,11 @@ io.on("connection", (socket) => {
     const room = rooms[code];
     if (!room || socket.id !== room.hostSocketId) return cb({ error: "Hôte non autorisé." });
     if (room.state !== "lobby") return cb({ error: "Langue verrouillée: partie déjà lancée." });
-    if (!["ar", "fr"].includes(language)) return cb({ error: "Langue invalide." });
+    if (!["ar", "fr", "en"].includes(language)) return cb({ error: "Langue invalide." });
 
     room.settings.language = language;
-    room.wordsLeft = shuffle(getWordBank(language));
+    resetRoomWordState(room);
+    room.wordPoolInitialized = false;
     io.to(code).emit("lobby:update", lobbyState(room));
     cb({ ok: true, settings: room.settings });
   });
@@ -368,6 +369,12 @@ io.on("connection", (socket) => {
     const room = rooms[code];
     if (!room || socket.id !== room.hostSocketId) return;
     if (room.teams.length === 0 || room.teams.some((t) => t.members.includes(null))) return;
+
+    if (!room.wordPoolInitialized) {
+      resetRoomWordState(room);
+      room.wordPoolInitialized = true;
+    }
+
     room.teamIndex = 0;
     room.round = 1;
     startTurn(room);
@@ -421,16 +428,20 @@ io.on("connection", (socket) => {
   });
 
   // Le donneur d'indice passe le mot : il revient plus tard dans le tour.
-  socket.on("player:pass", ({ code }) => {
-    const room = rooms[code];
-    if (!room || room.state !== "playing") return;
-    if (socket.id !== room.clueGiverId) return;
-    if (!room.currentWord) return;
+socket.on("player:pass", ({ code }) => {
+  const room = rooms[code];
+  if (!room || room.state !== "playing") return;
+  if (socket.id !== room.clueGiverId) return;
+  if (!room.currentWord) return;
 
-    room.passQueue.push(room.currentWord);
-    room.currentWord = nextWord(room);
-    sendWordToClueGiver(room);
-  });
+  room.passQueue.push(room.currentWord); // <-- ajoute cette ligne
+  room.currentWord = nextWord(room);
+  if (room.currentWord) {
+    sendWordToClueGiverPass(room);
+  } else {
+    io.to(code).emit("game:allFound", { teamName: room.teams[room.teamIndex]?.name || "Équipe" });
+  }
+});
 
   socket.on("disconnect", () => {
     const code = socket.data.roomCode;
